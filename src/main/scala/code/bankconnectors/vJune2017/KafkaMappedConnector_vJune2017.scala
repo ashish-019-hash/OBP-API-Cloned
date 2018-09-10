@@ -64,30 +64,7 @@ import scala.language.postfixOps
 
 trait KafkaMappedConnector_vJune2017 extends Connector with KafkaHelper with MdcLoggable {
   
-//  override type AccountType = BankAccountJune2017
-  
   implicit override val nameOfConnector = KafkaMappedConnector_vJune2017.toString
-  val bankTTL = getSecondsCache("getBanks")
-  val banksTTL = getSecondsCache("getBanks")
-  val userTTL = getSecondsCache("getUser")
-  val accountTTL = getSecondsCache("getAccount")
-  val accountsTTL = getSecondsCache("getAccounts")
-  val transactionTTL = getSecondsCache("getTransaction")
-  val transactionsTTL = getSecondsCache("getTransactions")
-  val transactionRequests210TTL = getSecondsCache("getTransactionRequests210")
-  val counterpartiesTTL = getSecondsCache("getCounterparties")
-  val counterpartyByCounterpartyIdTTL = getSecondsCache("getCounterpartyByCounterpartyId")
-  val counterpartyTrait = getSecondsCache("getCounterpartyTrait")
-  val customersByUserIdBoxTTL = getSecondsCache("getCustomersByUserIdBox")
-  val memoryCounterpartyTTL = getSecondsCache("createMemoryCounterparty")
-  val memoryTransactionTTL = getSecondsCache("createMemoryTransaction") 
-  val branchesTTL = getSecondsCache("getBranches") 
-  val branchTTL = getSecondsCache("getBranch")
-  val atmsTTL = getSecondsCache("getAtms")
-  val atmTTL = getSecondsCache("getAtm")
-  val statusOfCheckbookOrders = getSecondsCache("getStatusOfCheckbookOrdersFuture")
-  val statusOfCreditcardOrders = getSecondsCache("getStatusOfCreditCardOrderFuture")
-
 
   // "Versioning" of the messages sent by this or similar connector works like this:
   // Use Case Classes (e.g. KafkaInbound... KafkaOutbound... as below to describe the message structures.
