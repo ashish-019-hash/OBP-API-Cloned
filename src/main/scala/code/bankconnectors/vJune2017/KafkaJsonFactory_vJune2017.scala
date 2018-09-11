@@ -143,7 +143,7 @@ case class Status(
                    backendMessages: List[InboundStatusMessage]
                  )
 case class AuthInfo(userId: String = "", username: String ="", cbsToken: String ="", isFirst: Boolean = true, correlationId: String="")
-case class AccountRule(scheme: String, value: String)
+
 case class InboundAccountJune2017(
   errorCode: String,
   cbsToken: String, //TODO, this maybe move to AuthInfo, but it is used in GatewayLogin

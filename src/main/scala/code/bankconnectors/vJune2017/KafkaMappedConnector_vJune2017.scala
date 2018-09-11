@@ -64,30 +64,7 @@ import scala.language.postfixOps
 
 trait KafkaMappedConnector_vJune2017 extends Connector with KafkaHelper with MdcLoggable {
   
-//  override type AccountType = BankAccountJune2017
-  
   implicit override val nameOfConnector = KafkaMappedConnector_vJune2017.toString
-  val bankTTL = getSecondsCache("getBanks")
-  val banksTTL = getSecondsCache("getBanks")
-  val userTTL = getSecondsCache("getUser")
-  val accountTTL = getSecondsCache("getAccount")
-  val accountsTTL = getSecondsCache("getAccounts")
-  val transactionTTL = getSecondsCache("getTransaction")
-  val transactionsTTL = getSecondsCache("getTransactions")
-  val transactionRequests210TTL = getSecondsCache("getTransactionRequests210")
-  val counterpartiesTTL = getSecondsCache("getCounterparties")
-  val counterpartyByCounterpartyIdTTL = getSecondsCache("getCounterpartyByCounterpartyId")
-  val counterpartyTrait = getSecondsCache("getCounterpartyTrait")
-  val customersByUserIdBoxTTL = getSecondsCache("getCustomersByUserIdBox")
-  val memoryCounterpartyTTL = getSecondsCache("createMemoryCounterparty")
-  val memoryTransactionTTL = getSecondsCache("createMemoryTransaction") 
-  val branchesTTL = getSecondsCache("getBranches") 
-  val branchTTL = getSecondsCache("getBranch")
-  val atmsTTL = getSecondsCache("getAtms")
-  val atmTTL = getSecondsCache("getAtm")
-  val statusOfCheckbookOrders = getSecondsCache("getStatusOfCheckbookOrdersFuture")
-  val statusOfCreditcardOrders = getSecondsCache("getStatusOfCreditCardOrderFuture")
-
 
   // "Versioning" of the messages sent by this or similar connector works like this:
   // Use Case Classes (e.g. KafkaInbound... KafkaOutbound... as below to describe the message structures.
@@ -164,8 +141,6 @@ trait KafkaMappedConnector_vJune2017 extends Connector with KafkaHelper with Mdc
         Full(list)
       case Full(list) if (list.errorCode!="") =>
         Failure("INTERNAL-"+ list.errorCode+". + CoreBank-Status:"+ list.backendMessages)
-      case Empty =>
-        Failure(ErrorMessages.ConnectorEmptyResponse)
       case Failure(msg, e, c)  =>
         Failure(msg, e, c)
       case _ =>
@@ -574,12 +549,12 @@ trait KafkaMappedConnector_vJune2017 extends Connector with KafkaHelper with Mdc
         logger.debug(s"Kafka getBankAccounts says res is $future")
 
         future map {
-          case (List(), status) =>
-            Failure(ErrorMessages.ConnectorEmptyResponse, Empty, Empty)
           case (data, status) if (status.errorCode=="") =>
             Full(data)
           case (data, status) if (status.errorCode!="") =>
             Failure("INTERNAL-"+ status.errorCode+". + CoreBank-Status:"+ status.backendMessages)
+          case (List(), status) =>
+            Failure(ErrorMessages.ConnectorEmptyResponse, Empty, Empty)
           case _ =>
             Failure(ErrorMessages.UnknownError)
         }
@@ -794,12 +769,12 @@ trait KafkaMappedConnector_vJune2017 extends Connector with KafkaHelper with Mdc
         logger.debug(s"Kafka getCoreBankAccountsFuture says res is $future")
 
         future map {
-          case List() =>
-            Failure(ErrorMessages.ConnectorEmptyResponse, Empty, Empty)
           case list if (list.head.errorCode=="") =>
             Full(list.map( x => CoreAccount(x.id,x.label,x.bankId,x.accountType, x.accountRoutings)))
           case list if (list.head.errorCode!="") =>
             Failure("INTERNAL-"+ list.head.errorCode+". + CoreBank-Status:"+ list.head.backendMessages)
+          case List() =>
+            Failure(ErrorMessages.ConnectorEmptyResponse, Empty, Empty)
           case _ =>
             Failure(ErrorMessages.UnknownError)
         }
@@ -1597,12 +1572,12 @@ trait KafkaMappedConnector_vJune2017 extends Connector with KafkaHelper with Mdc
         logger.debug(s"Kafka getCustomersByUserIdFuture Res says: is: $future")
 
         val res = future map {
-          case (List(),status) =>
-            Failure(ErrorMessages.ConnectorEmptyResponse, Empty, Empty)
           case (list, status) if (status.errorCode=="") =>
             Full(list)
           case (list, status) if (status.errorCode!="") =>
             Failure("INTERNAL-"+ status.errorCode+". + CoreBank-Status:" + status.backendMessages)
+          case (List(),status) =>
+            Failure(ErrorMessages.ConnectorEmptyResponse, Empty, Empty)
           case _ =>
             Failure(ErrorMessages.UnknownError)
         }
