@@ -15,9 +15,6 @@ import scala.reflect.runtime.{universe => ru}
 
 object RestConnectorBuilder extends App {
 
-  //  val value  = this.getBanksFuture(None)
-  //  val value2  = this.getBankFuture(BankId("hello-bank-id"), None)
-  //  Thread.sleep(10000)
   val genMethodNames1 = List(
     //    "getAdapterInfo",
     "getAdapterInfoFuture",
@@ -56,20 +53,20 @@ object RestConnectorBuilder extends App {
   )
   //For vSept2018
   val genMethodNames = List(
-//    "createOrUpdateKycCheck",
-//    "createOrUpdateKycDocument",
-//    "createOrUpdateKycMedia",
-//    "createOrUpdateKycStatus",
-//    "getKycChecks",
-//    "getKycDocuments",
-//    "getKycMedias",
-//    "getKycStatuses",
-//    "createBankAccount",
+    //    "createOrUpdateKycCheck",
+    //    "createOrUpdateKycDocument",
+    //    "createOrUpdateKycMedia",
+    //    "createOrUpdateKycStatus",
+    //    "getKycChecks",
+    //    "getKycDocuments",
+    //    "getKycMedias",
+    //    "getKycStatuses",
+    //    "createBankAccount",
     "createCustomer",
-//    "createMeeting",
-//    "createMessage"
+    //    "createMeeting",
+    //    "createMessage"
   )
-  
+
   private val mirror: ru.Mirror = ru.runtimeMirror(getClass().getClassLoader)
   private val clazz: ru.ClassSymbol = ru.typeOf[Connector].typeSymbol.asClass
   private val classMirror: ru.ClassMirror = mirror.reflectClass(clazz)
@@ -144,24 +141,24 @@ case class GetGenerator(methodName: String, tp: Type) {
 
   val signature = s"$methodName$paramAnResult"
 
-  val pathVariables = tp.paramLists(0) //For a method or poly type, a list of its value parameter sections. 
+  val pathVariables = tp.paramLists(0) //For a method or poly type, a list of its value parameter sections.
     .filterNot(_.info =:= ru.typeOf[Option[CallContext]])
     .map { it =>
-        // make sure if param signature is: queryParams: OBPQueryParam* , the param name must be queryParams
-        val paramName = if(it.info <:< typeOf[Seq[OBPQueryParam]]) "queryParams" else it.name.toString
-        val paramValue = it.name.toString
-        s""", ("$paramName", $paramValue)"""
-      }.mkString
+      // make sure if param signature is: queryParams: OBPQueryParam* , the param name must be queryParams
+      val paramName = if(it.info <:< typeOf[Seq[OBPQueryParam]]) "queryParams" else it.name.toString
+      val paramValue = it.name.toString
+      s""", ("$paramName", $paramValue)"""
+    }.mkString
 
   val urlDemo = s"/$methodName" + params.map(it => s"/$it/{$it}").mkString
   val jsonType = {
-      val typeName = s"com.openbankproject.commons.dto.InBound${methodName.capitalize}"
-      if(ReflectUtils.isTypeExists(typeName)) {
-        s"InBound${methodName.capitalize}"
-      }
-      else {
-        s"InBound${methodName.capitalize}Future"
-      }
+    val typeName = s"com.openbankproject.commons.dto.InBound${methodName.capitalize}"
+    if(ReflectUtils.isTypeExists(typeName)) {
+      s"InBound${methodName.capitalize}"
+    }
+    else {
+      s"InBound${methodName.capitalize}Future"
+    }
   }
 
 
@@ -196,8 +193,8 @@ case class GetGenerator(methodName: String, tp: Type) {
        |    process = "obp.$methodName",
        |    messageFormat = messageFormat,
        |    description = "$description",
-       |    outboundTopic = None,
-       |    inboundTopic = None,
+       |    outboundTopic = Some(Topics.createTopicByClassName(OutBound${methodName.capitalize}.getClass.getSimpleName).request),
+       |    inboundTopic = Some(Topics.createTopicByClassName(OutBound${methodName.capitalize}.getClass.getSimpleName).response),
        |    exampleOutboundMessage = (
        |      $outBoundExample
        |    ),
@@ -273,8 +270,8 @@ case class PostGenerator(methodName: String, tp: Type) {
        |    process = "obp.$methodName",
        |    messageFormat = messageFormat,
        |    description = "$description",
-       |    outboundTopic = None,
-       |    inboundTopic = None,
+       |    outboundTopic = Some(Topics.createTopicByClassName(OutBound${methodName.capitalize}.getClass.getSimpleName).request),
+       |    inboundTopic = Some(Topics.createTopicByClassName(OutBound${methodName.capitalize}.getClass.getSimpleName).response),
        |    exampleOutboundMessage = (
        |      $outBoundExample
        |    ),
@@ -297,5 +294,3 @@ case class PostGenerator(methodName: String, tp: Type) {
        |  }
     """.stripMargin
 }
-
-
