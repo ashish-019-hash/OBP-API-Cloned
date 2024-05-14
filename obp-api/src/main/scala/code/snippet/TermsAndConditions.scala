@@ -26,34 +26,15 @@ TESOBE (http://www.tesobe.com/)
   */
 package code.snippet
 
-import code.api.Constant
-import code.api.Constant.localIdentityProvider
-import code.api.util.{APIUtil, HashUtil, SecureRandomUtil}
-import code.model.dataAccess.{AuthUser, ResourceUser}
-import code.users
-import code.users.{UserAgreementProvider, UserInvitationProvider, Users}
-import code.util.Helper
-import code.util.Helper.{MdcLoggable, ObpS}
+import code.model.dataAccess.AuthUser
+import code.users.UserAgreementProvider
+import code.util.Helper.MdcLoggable
 import code.webuiprops.MappedWebUiPropsProvider.getWebUiPropsValue
-import com.openbankproject.commons.model.User
-import net.liftweb.common.{Box, Failure, Full}
-import net.liftweb.http.{RequestVar, S, SHtml}
+import net.liftweb.http.{S, SHtml}
 import net.liftweb.util.CssSel
 import net.liftweb.util.Helpers._
 
-import java.time.{Duration, ZoneId, ZoneOffset, ZonedDateTime}
-import java.util.Date
-
 class TermsAndConditions extends MdcLoggable {
-
-  private object firstNameVar extends RequestVar("")
-  private object lastNameVar extends RequestVar("")
-  private object companyVar extends RequestVar("")
-  private object countryVar extends RequestVar("None")
-  private object devEmailVar extends RequestVar("")
-  private object usernameVar extends RequestVar("")
-  private object consentForCollectingMandatoryCheckboxVar extends RequestVar(true)
-  private object privacyCheckboxVar extends RequestVar(false)
 
   def updateForm: CssSel = {
 
@@ -80,7 +61,6 @@ class TermsAndConditions extends MdcLoggable {
         AuthUser.currentUser.flatMap(_.user.foreign.map(_.userId)).getOrElse(""), "terms_and_conditions", agreementText)
       S.redirectTo("/")
     }
-
   }
   
 }
