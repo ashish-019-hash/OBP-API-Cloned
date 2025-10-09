@@ -1,8 +1,3 @@
--- =============================================================================
--- GIVE READ ACCESS TO OBP USERS
--- =============================================================================
--- This orchestration script grants OIDC_USER read access to user-related views
--- by including the necessary component scripts
 
 -- Include variable definitions and database connection
 \i set_and_connect.sql
